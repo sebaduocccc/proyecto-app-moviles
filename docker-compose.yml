@@ -3,6 +3,8 @@
 #   Todo:              docker compose up -d --build     (o podman compose ...)
 #   Solo la BD (dev):  docker compose up -d db          y cada microservicio con ./mvnw spring-boot:run
 #   Borrar todo:       docker compose down -v           (tambien borra los datos de la BD)
+#   Tras cambiar codigo: docker compose up -d --build --force-recreate ms-usuarios
+#                        (con podman, sin --force-recreate el contenedor sigue con la version antigua)
 #
 #   Desde el emulador de Android los microservicios se llaman con:
 #     ms-usuarios -> http://10.0.2.2:8081
