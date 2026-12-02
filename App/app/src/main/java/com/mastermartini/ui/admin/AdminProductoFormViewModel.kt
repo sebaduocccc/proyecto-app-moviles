@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mastermartini.data.model.Producto
+import com.mastermartini.data.remote.mensajeUsuario
 import com.mastermartini.data.repository.ProductoRepository
 import com.mastermartini.data.repository.RecetaRepository
 import com.mastermartini.ui.navigation.AdminProductoFormDestination
@@ -11,6 +12,7 @@ import com.mastermartini.validation.FormValidator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -36,7 +38,12 @@ class AdminProductoFormViewModel(
     init {
         viewModelScope.launch {
             if (!esNuevo) {
-                val producto = productoRepository.getProducto(productoId)
+                val producto = try {
+                    productoRepository.getProducto(productoId)
+                } catch (e: Exception) {
+                    _uiState.update { it.copy(isLoading = false, errorMessage = e.mensajeUsuario("No se pudo cargar el producto")) }
+                    return@launch
+                }
                 if (producto == null) {
                     _uiState.update { it.copy(isLoading = false, errorMessage = "No se encontró el producto") }
                     return@launch
@@ -53,9 +60,13 @@ class AdminProductoFormViewModel(
                 }
             }
 
-            recetaRepository.recetas.collect { recetas ->
-                _uiState.update { it.copy(isLoading = false, recetasDisponibles = recetas) }
-            }
+            recetaRepository.recetas
+                .catch { e ->
+                    _uiState.update { it.copy(isLoading = false, errorMessage = e.mensajeUsuario("No se pudieron cargar las recetas")) }
+                }
+                .collect { recetas ->
+                    _uiState.update { it.copy(isLoading = false, recetasDisponibles = recetas) }
+                }
         }
     }
 
@@ -131,7 +142,7 @@ class AdminProductoFormViewModel(
                 }
                 _uiState.update { it.copy(isSaving = false, guardado = true) }
             } catch (e: Exception) {
-                _uiState.update { it.copy(isSaving = false, errorMessage = "No se pudo guardar el producto") }
+                _uiState.update { it.copy(isSaving = false, errorMessage = e.mensajeUsuario("No se pudo guardar el producto")) }
             }
         }
     }

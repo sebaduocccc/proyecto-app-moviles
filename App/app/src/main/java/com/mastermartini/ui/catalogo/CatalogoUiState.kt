@@ -10,4 +10,6 @@ data class CatalogoUiState (
 
     val query: String = "",
 
+    val errorMessage: String? = null,
+
 )

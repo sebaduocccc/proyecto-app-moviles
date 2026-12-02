@@ -3,15 +3,16 @@ package com.mastermartini.ui.register
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mastermartini.data.model.Usuario
+import com.mastermartini.data.remote.mensajeUsuario
 import com.mastermartini.data.repository.UsuarioRepository
 import com.mastermartini.validation.FormValidator
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 class RegisterViewModel(
     private val repository: UsuarioRepository
@@ -65,17 +66,17 @@ class RegisterViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-            val emailError = if (repository.existeEmail(state.email)) "Este correo ya está registrado" else null
-            val usernameError = if (repository.existeUsername(state.username)) "Este usuario ya existe" else null
-
-            if (emailError != null || usernameError != null) {
-                _uiState.update {
-                    it.copy(isLoading = false, emailError = emailError, usernameError = usernameError)
-                }
-                return@launch
-            }
-
             try {
+                val emailError = if (repository.existeEmail(state.email)) "Este correo ya está registrado" else null
+                val usernameError = if (repository.existeUsername(state.username)) "Este usuario ya existe" else null
+
+                if (emailError != null || usernameError != null) {
+                    _uiState.update {
+                        it.copy(isLoading = false, emailError = emailError, usernameError = usernameError)
+                    }
+                    return@launch
+                }
+
                 repository.registrar(
                     Usuario(
                         nombre = state.nombre.trim(),
@@ -89,7 +90,7 @@ class RegisterViewModel(
                 _uiState.update { it.copy(isLoading = false, registroExitoso = true) }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(isLoading = false, errorMessage = "No se pudo crear la cuenta, inténtalo de nuevo")
+                    it.copy(isLoading = false, errorMessage = e.mensajeUsuario("No se pudo crear la cuenta, inténtalo de nuevo"))
                 }
             }
         }

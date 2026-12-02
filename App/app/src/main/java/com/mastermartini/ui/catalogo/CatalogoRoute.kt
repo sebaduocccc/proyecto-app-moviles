@@ -20,6 +20,7 @@ fun CatalogoRoute(
 
         onQueryChange = viewModel::onQueryChange,
         onProductoClick = onProductoClick,
+        onRetry = viewModel::cargar,
         modifier = modifier,
     )
 }

@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.mastermartini.R
+import com.mastermartini.components.ErrorConReintento
 import com.mastermartini.data.model.Receta
 import com.mastermartini.ui.theme.MasterMartiniTheme
 
@@ -47,6 +48,7 @@ fun HomeScreen(
     onQueryChange: (String) -> Unit,
     onCategorySelected: (String) -> Unit,
     onRecetaClick: (Int) -> Unit,
+    onRetry: () -> Unit = {},
 
     modifier: Modifier = Modifier
 ) {
@@ -158,6 +160,10 @@ fun HomeScreen(
                 }
             }
         }*/
+
+        uiState.errorMessage?.let { mensaje ->
+            item { ErrorConReintento(mensaje = mensaje, onRetry = onRetry) }
+        }
 
         /* Tarjetas de recetas */
         items(uiState.recetas, key = { it.id }) { receta ->

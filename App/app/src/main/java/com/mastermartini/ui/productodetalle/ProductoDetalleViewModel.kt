@@ -3,6 +3,7 @@ package com.mastermartini.ui.productodetalle
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mastermartini.data.remote.mensajeUsuario
 import com.mastermartini.data.repository.ProductoRepository
 import com.mastermartini.data.repository.RecetaRepository
 import com.mastermartini.ui.navigation.ProductoDetalleDestination
@@ -29,15 +30,13 @@ class ProductoDetalleViewModel (
 
     init {
         viewModelScope.launch {
-            val producto = productoRepository.getProducto(productoId)
-
-            val recetas = recetaRepository.getRecetas(producto?.recetaIds.orEmpty())
-
-            _uiState.value = ProductoDetalleUiState(
-                isLoading = false,
-                producto = producto,
-                recetas = recetas,
-            )
+            _uiState.value = try {
+                val producto = productoRepository.getProducto(productoId)
+                val recetas = recetaRepository.getRecetas(producto?.recetaIds.orEmpty())
+                ProductoDetalleUiState(isLoading = false, producto = producto, recetas = recetas)
+            } catch (e: Exception) {
+                ProductoDetalleUiState(isLoading = false, errorMessage = e.mensajeUsuario("No se pudo cargar el producto"))
+            }
         }
     }
 }

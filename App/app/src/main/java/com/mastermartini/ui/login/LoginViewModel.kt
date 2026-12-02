@@ -2,6 +2,7 @@ package com.mastermartini.ui.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mastermartini.data.remote.mensajeUsuario
 import com.mastermartini.data.repository.UsuarioRepository
 import com.mastermartini.validation.FormValidator
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,7 +45,14 @@ class LoginViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-            val usuario = repository.login(state.email, state.password)
+            val usuario = try {
+                repository.login(state.email, state.password)
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(isLoading = false, errorMessage = e.mensajeUsuario("No se pudo iniciar sesión"))
+                }
+                return@launch
+            }
 
             _uiState.update {
                 if (usuario != null) {

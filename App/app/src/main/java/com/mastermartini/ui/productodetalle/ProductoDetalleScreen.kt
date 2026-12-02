@@ -53,7 +53,7 @@ fun ProductoDetalleScreen(
 
     when {
         uiState.isLoading -> Text("Cargando...", modifier)
-        producto == null -> Text("Producto no encontrado", modifier)
+        producto == null -> Text(uiState.errorMessage ?: "Producto no encontrado", modifier)
         else -> ProductoDetalleContent(
             producto = producto,
             recetas = uiState.recetas,

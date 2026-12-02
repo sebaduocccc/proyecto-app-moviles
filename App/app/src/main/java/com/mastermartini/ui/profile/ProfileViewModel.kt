@@ -1,15 +1,16 @@
 package com.mastermartini.ui.profile
 
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mastermartini.data.model.Roles
+import com.mastermartini.data.remote.mensajeUsuario
 import com.mastermartini.data.repository.UsuarioRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import androidx.core.net.toUri
 
 data class ProfileUiState(
     val name: String = "",
@@ -86,7 +87,7 @@ class ProfileViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = "No se pudo cargar el perfil"
+                        errorMessage = e.mensajeUsuario("No se pudo cargar el perfil")
                     )
                 }
             }
@@ -125,7 +126,7 @@ class ProfileViewModel(
                 _uiState.update {
                     it.copy(
                         isSaving = false,
-                        errorMessage = "No se pudieron guardar los cambios"
+                        errorMessage = e.mensajeUsuario("No se pudieron guardar los cambios")
                     )
                 }
             }

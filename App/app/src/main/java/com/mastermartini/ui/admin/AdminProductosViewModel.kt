@@ -3,10 +3,12 @@ package com.mastermartini.ui.admin
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mastermartini.data.model.Producto
+import com.mastermartini.data.remote.mensajeUsuario
 import com.mastermartini.data.repository.ProductoRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -23,16 +25,20 @@ class AdminProductosViewModel(
     init {
 
         viewModelScope.launch {
-            repository.productos.collect { productos ->
-                allProductos = productos
-
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        productos = filterProductos(allProductos, it.query),
-                    )
+            repository.productos
+                .catch { e ->
+                    _uiState.update { it.copy(isLoading = false, mensaje = e.mensajeUsuario("No se pudieron cargar los productos")) }
                 }
-            }
+                .collect { productos ->
+                    allProductos = productos
+
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            productos = filterProductos(allProductos, it.query),
+                        )
+                    }
+                }
         }
     }
 
@@ -62,7 +68,7 @@ class AdminProductosViewModel(
                 repository.eliminarProducto(producto)
                 _uiState.update { it.copy(mensaje = "Producto \"${producto.name}\" eliminado") }
             } catch (e: Exception) {
-                _uiState.update { it.copy(mensaje = "No se pudo eliminar el producto") }
+                _uiState.update { it.copy(mensaje = e.mensajeUsuario("No se pudo eliminar el producto")) }
             }
         }
     }

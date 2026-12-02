@@ -10,4 +10,6 @@ data class ProductoDetalleUiState (
     val producto: Producto? = null,
 
     val recetas: List<Receta> = emptyList(),
+
+    val errorMessage: String? = null,
 )

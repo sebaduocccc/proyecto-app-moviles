@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mastermartini.data.model.Paso
 import com.mastermartini.data.model.Receta
+import com.mastermartini.data.remote.mensajeUsuario
 import com.mastermartini.data.repository.RecetaRepository
 import com.mastermartini.ui.navigation.AdminRecetaFormDestination
 import com.mastermartini.validation.FormValidator
@@ -39,7 +40,12 @@ class AdminRecetaFormViewModel(
 
     private fun cargarReceta() {
         viewModelScope.launch {
-            val receta = repository.getReceta(recetaId)
+            val receta = try {
+                repository.getReceta(recetaId)
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.mensajeUsuario("No se pudo cargar la receta")) }
+                return@launch
+            }
             if (receta == null) {
                 _uiState.update { it.copy(isLoading = false, errorMessage = "No se encontró la receta") }
                 return@launch
@@ -180,7 +186,7 @@ class AdminRecetaFormViewModel(
                 }
                 _uiState.update { it.copy(isSaving = false, guardado = true) }
             } catch (e: Exception) {
-                _uiState.update { it.copy(isSaving = false, errorMessage = "No se pudo guardar la receta") }
+                _uiState.update { it.copy(isSaving = false, errorMessage = e.mensajeUsuario("No se pudo guardar la receta")) }
             }
         }
     }

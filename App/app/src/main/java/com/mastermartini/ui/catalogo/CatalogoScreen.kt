@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.mastermartini.R
+import com.mastermartini.components.ErrorConReintento
 import com.mastermartini.data.model.Producto
 import com.mastermartini.ui.theme.MasterMartiniTheme
 
@@ -44,6 +45,7 @@ fun CatalogoScreen(
 
     onQueryChange: (String) -> Unit,
     onProductoClick: (Int) -> Unit,
+    onRetry: () -> Unit = {},
 
     modifier: Modifier = Modifier
 ) {
@@ -112,6 +114,10 @@ fun CatalogoScreen(
                     color = MaterialTheme.colorScheme.onBackground
                 )
             }
+        }
+
+        uiState.errorMessage?.let { mensaje ->
+            item { ErrorConReintento(mensaje = mensaje, onRetry = onRetry) }
         }
 
         /* Tarjetas de productos */

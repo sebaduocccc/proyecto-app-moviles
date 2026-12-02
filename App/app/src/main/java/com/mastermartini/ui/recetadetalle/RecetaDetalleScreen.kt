@@ -55,7 +55,7 @@ fun RecetaDetalleScreen(
 
     when {
         uiState.isLoading -> Text("Cargando...", modifier)
-        receta == null -> Text("Receta no encontrada", modifier)
+        receta == null -> Text(uiState.errorMessage ?: "Receta no encontrada", modifier)
         else -> RecetaDetalleContent(receta, onClose, modifier)
     }
 }

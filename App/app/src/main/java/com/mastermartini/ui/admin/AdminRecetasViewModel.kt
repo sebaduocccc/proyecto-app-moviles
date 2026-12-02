@@ -3,10 +3,12 @@ package com.mastermartini.ui.admin
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mastermartini.data.model.Receta
+import com.mastermartini.data.remote.mensajeUsuario
 import com.mastermartini.data.repository.RecetaRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -19,16 +21,20 @@ class AdminRecetasViewModel(
 
     init {
         viewModelScope.launch {
-            repository.recetas.collect { recetas ->
-                allRecetas = recetas
-
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        recetas = filterRecetas(allRecetas, it.query),
-                    )
+            repository.recetas
+                .catch { e ->
+                    _uiState.update { it.copy(isLoading = false, mensaje = e.mensajeUsuario("No se pudieron cargar las recetas")) }
                 }
-            }
+                .collect { recetas ->
+                    allRecetas = recetas
+
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            recetas = filterRecetas(allRecetas, it.query),
+                        )
+                    }
+                }
         }
     }
 
@@ -58,7 +64,7 @@ class AdminRecetasViewModel(
                 repository.eliminarReceta(receta)
                 _uiState.update { it.copy(mensaje = "Receta \"${receta.title}\" eliminada") }
             } catch (e: Exception) {
-                _uiState.update { it.copy(mensaje = "No se pudo eliminar la receta") }
+                _uiState.update { it.copy(mensaje = e.mensajeUsuario("No se pudo eliminar la receta")) }
             }
         }
     }

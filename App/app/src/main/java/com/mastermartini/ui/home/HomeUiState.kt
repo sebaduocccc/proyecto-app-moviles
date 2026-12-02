@@ -12,4 +12,6 @@ data class HomeUiState(
 
     val selectedCategory: String = "Destacados",
 
+    val errorMessage: String? = null,
+
     )

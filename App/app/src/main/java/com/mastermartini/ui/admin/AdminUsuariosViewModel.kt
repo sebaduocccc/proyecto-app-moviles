@@ -3,10 +3,12 @@ package com.mastermartini.ui.admin
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mastermartini.data.model.Usuario
+import com.mastermartini.data.remote.mensajeUsuario
 import com.mastermartini.data.repository.UsuarioRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -22,21 +24,29 @@ class AdminUsuariosViewModel(
 
     init {
         viewModelScope.launch {
-            val actual = repository.obtenerUsuarioActual()
-            _uiState.update { it.copy(usuarioActualId = actual?.id) }
+            try {
+                val actual = repository.obtenerUsuarioActual()
+                _uiState.update { it.copy(usuarioActualId = actual?.id) }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(mensaje = e.mensajeUsuario("No se pudo obtener la sesión")) }
+            }
         }
 
         viewModelScope.launch {
-            repository.usuarios.collect { usuarios ->
-                allUsuarios = usuarios
-
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        usuarios = filterUsuarios(allUsuarios, it.query),
-                    )
+            repository.usuarios
+                .catch { e ->
+                    _uiState.update { it.copy(isLoading = false, mensaje = e.mensajeUsuario("No se pudieron cargar los usuarios")) }
                 }
-            }
+                .collect { usuarios ->
+                    allUsuarios = usuarios
+
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            usuarios = filterUsuarios(allUsuarios, it.query),
+                        )
+                    }
+                }
         }
     }
 
@@ -70,7 +80,7 @@ class AdminUsuariosViewModel(
                 repository.eliminarUsuario(usuario)
                 _uiState.update { it.copy(mensaje = "Usuario @${usuario.username} eliminado") }
             } catch (e: Exception) {
-                _uiState.update { it.copy(mensaje = "No se pudo eliminar el usuario") }
+                _uiState.update { it.copy(mensaje = e.mensajeUsuario("No se pudo eliminar el usuario")) }
             }
         }
     }

@@ -21,6 +21,7 @@ fun HomeRoute(
         onQueryChange = viewModel::onQueryChange,
         onCategorySelected = viewModel::onCategorySelected,
         onRecetaClick = onRecetaClick,
+        onRetry = viewModel::cargar,
         modifier = modifier,
     )
 }
