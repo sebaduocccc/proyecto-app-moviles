@@ -1,0 +1,66 @@
+# Master Martini - base de datos + microservicios
+#
+#   Todo:              docker compose up -d --build     (o podman compose ...)
+#   Solo la BD (dev):  docker compose up -d db          y cada microservicio con ./mvnw spring-boot:run
+#   Borrar todo:       docker compose down -v           (tambien borra los datos de la BD)
+#
+#   Desde el emulador de Android los microservicios se llaman con:
+#     ms-usuarios -> http://10.0.2.2:8081
+#     ms-catalogo -> http://10.0.2.2:8082
+
+services:
+  db:
+    image: docker.io/library/mysql:8.4
+    container_name: mastermartini-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      MYSQL_USER: ${DB_USER:-mastermartini}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-mastermartini}
+      TZ: America/Santiago
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    restart: unless-stopped
+    # solo accesible desde la misma maquina (nunca abrir MySQL a internet)
+    ports:
+      - "127.0.0.1:${DB_PORT:-3306}:3306"
+    volumes:
+      - mastermartini_db_data:/var/lib/mysql
+      # crea una base de datos por microservicio (solo la primera vez)
+      - ./Backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro,z
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  ms-usuarios:
+    build: ./Backend/ms-usuarios
+    container_name: mastermartini-ms-usuarios
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/mm_usuarios?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=America/Santiago
+      DB_USER: ${DB_USER:-mastermartini}
+      DB_PASSWORD: ${DB_PASSWORD:-mastermartini}
+      TZ: America/Santiago
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+
+  ms-catalogo:
+    build: ./Backend/ms-catalogo
+    container_name: mastermartini-ms-catalogo
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/mm_catalogo?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=America/Santiago
+      DB_USER: ${DB_USER:-mastermartini}
+      DB_PASSWORD: ${DB_PASSWORD:-mastermartini}
+      TZ: America/Santiago
+    restart: unless-stopped
+    ports:
+      - "8082:8082"
+
+volumes:
+  mastermartini_db_data:
