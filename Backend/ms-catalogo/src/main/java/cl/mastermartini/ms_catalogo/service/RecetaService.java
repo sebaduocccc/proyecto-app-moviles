@@ -70,6 +70,9 @@ public class RecetaService {
         receta.setImageUri(request.imageUri());
         receta.setTiempoMin(request.tiempoMin());
         receta.setVideoId(request.videoId() == null || request.videoId().isBlank() ? null : request.videoId().trim());
+        if (request.esPro() != null) {
+            receta.setEsPro(request.esPro());
+        }
 
         receta.getIngredientes().clear();
         request.ingredientes().forEach(ingrediente -> receta.getIngredientes().add(ingrediente.trim()));

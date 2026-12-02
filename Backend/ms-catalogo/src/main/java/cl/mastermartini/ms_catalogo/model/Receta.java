@@ -37,6 +37,9 @@ public class Receta {
     @Column(length = 50)
     private String videoId;
 
+    @Column(nullable = false)
+    private boolean esPro;
+
     @ElementCollection
     @CollectionTable(name = "receta_ingredientes", joinColumns = @JoinColumn(name = "receta_id"))
     @OrderColumn(name = "orden")
@@ -65,6 +68,9 @@ public class Receta {
 
     public String getVideoId() { return videoId; }
     public void setVideoId(String videoId) { this.videoId = videoId; }
+
+    public boolean isEsPro() { return esPro; }
+    public void setEsPro(boolean esPro) { this.esPro = esPro; }
 
     public List<String> getIngredientes() { return ingredientes; }
     public void setIngredientes(List<String> ingredientes) { this.ingredientes = ingredientes; }

@@ -10,6 +10,7 @@
 #   Desde el emulador de Android los microservicios se llaman con:
 #     ms-usuarios -> http://10.0.2.2:${USUARIOS_PORT}
 #     ms-catalogo -> http://10.0.2.2:${CATALOGO_PORT}
+#     ms-suscripciones -> http://10.0.2.2:${SUSCRIPCIONES_PORT}
 
 services:
   db:
@@ -21,6 +22,7 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD:-mastermartini}
       USUARIOS_DB: ${USUARIOS_DB:-mm_usuarios}
       CATALOGO_DB: ${CATALOGO_DB:-mm_catalogo}
+      SUSCRIPCIONES_DB: ${SUSCRIPCIONES_DB:-mm_suscripciones}
       TZ: ${TZ:-America/Santiago}
     command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
     restart: unless-stopped
@@ -66,6 +68,21 @@ services:
     restart: unless-stopped
     ports:
       - "${CATALOGO_PORT:-8082}:8082"
+
+  ms-suscripciones:
+    build: ./Backend/ms-suscripciones
+    container_name: mastermartini-ms-suscripciones
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/${SUSCRIPCIONES_DB:-mm_suscripciones}?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=${TZ:-America/Santiago}
+      DB_USER: ${DB_USER:-mastermartini}
+      DB_PASSWORD: ${DB_PASSWORD:-mastermartini}
+      TZ: ${TZ:-America/Santiago}
+    restart: unless-stopped
+    ports:
+      - "${SUSCRIPCIONES_PORT:-8083}:8083"
 
 volumes:
   mastermartini_db_data:

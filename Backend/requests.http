@@ -4,6 +4,7 @@
 
 @usuarios = http://localhost:8081
 @catalogo = http://localhost:8082
+@suscripciones = http://localhost:8083
 
 ############################ ms-usuarios ############################
 
@@ -101,7 +102,8 @@ Content-Type: application/json
     { "texto": "Mezclar con los huevos" },
     { "texto": "Hornear 25 minutos" }
   ],
-  "videoId": null
+  "videoId": null,
+  "esPro": true
 }
 
 ### Actualizar receta (cambiar el id)
@@ -153,3 +155,29 @@ Content-Type: application/json
 
 ### Eliminar producto -> 204 (cambiar el id)
 DELETE {{catalogo}}/api/productos/4
+
+######################### ms-suscripciones ##########################
+
+### Listar planes
+GET {{suscripciones}}/api/planes
+
+### Listar suscripciones
+GET {{suscripciones}}/api/suscripciones
+
+### Suscripcion de un usuario (vixo01 es PRO; los demas -> 404)
+GET {{suscripciones}}/api/suscripciones/usuario/2
+
+### Suscribir a un usuario -> 201 (si ya es PRO -> 409)
+POST {{suscripciones}}/api/suscripciones
+Content-Type: application/json
+
+{
+  "usuarioId": 3,
+  "plan": "MENSUAL"
+}
+
+### Cancelar una suscripcion (cambiar el id)
+PUT {{suscripciones}}/api/suscripciones/2/cancelar
+
+### Eliminar una suscripcion -> 204 (cambiar el id)
+DELETE {{suscripciones}}/api/suscripciones/2

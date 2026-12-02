@@ -31,6 +31,8 @@ public record RecetaRequest(
         @NotEmpty(message = "Agrega al menos un paso")
         List<@Valid PasoDto> pasos,
 
-        String videoId
+        String videoId,
+
+        Boolean esPro
 ) {
 }

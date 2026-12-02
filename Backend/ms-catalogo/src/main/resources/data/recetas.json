@@ -18,6 +18,7 @@
   {
     "id": 2,
     "title": "Pastel Crema",
+    "esPro": true,
     "author": "Master Martini",
     "imageUri": "android.resource://com.mastermartini/drawable/pastelcrema",
     "tiempoMin": 60,

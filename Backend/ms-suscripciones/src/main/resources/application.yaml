@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: ms-suscripciones
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/mm_suscripciones?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=America/Santiago}
+    username: ${DB_USER:mastermartini}
+    password: ${DB_PASSWORD:mastermartini}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+server:
+  port: 8083
