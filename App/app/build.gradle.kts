@@ -3,6 +3,17 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val entorno: Map<String, String> = rootProject.file("../.env")
+    .takeIf { it.exists() }
+    ?.readLines()
+    ?.map { it.trim() }
+    ?.filter { it.isNotEmpty() && !it.startsWith("#") && it.contains("=") }
+    ?.associate { it.substringBefore("=").trim() to it.substringAfter("=").trim() }
+    .orEmpty()
+
+fun variableEntorno(nombre: String, porDefecto: String): String =
+    entorno[nombre] ?: System.getenv(nombre) ?: porDefecto
+
 android {
     namespace = "com.mastermartini"
     compileSdk {
@@ -18,8 +29,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "USUARIOS_URL", "\"http://10.0.2.2:8081/\"")
-        buildConfigField("String", "CATALOGO_URL", "\"http://10.0.2.2:8082/\"")
+        buildConfigField("String", "USUARIOS_URL", "\"${variableEntorno("APP_USUARIOS_URL", "http://10.0.2.2:8081/")}\"")
+        buildConfigField("String", "CATALOGO_URL", "\"${variableEntorno("APP_CATALOGO_URL", "http://10.0.2.2:8082/")}\"")
     }
 
     buildTypes {

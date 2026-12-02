@@ -16,8 +16,11 @@ Cada microservicio está organizado por capas: `controller` (recibe las llamadas
 Desde la raíz del repositorio:
 
 ```bash
+cp .env.example .env          # opcional: sin .env se usan los valores por defecto
 docker compose up -d --build
 ```
+
+Toda la configuración (contraseñas, usuario y nombres de las bases de datos, puertos y las direcciones que usa la app Android) está en el archivo `.env`. La plantilla con explicaciones es `.env.example`. El `.env` no se sube a git, así cada integrante puede tener sus propios valores.
 
 Esto levanta MySQL y los dos microservicios. La primera vez se cargan los usuarios, recetas y productos de prueba.
 
