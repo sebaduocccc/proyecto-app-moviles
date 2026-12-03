@@ -31,6 +31,7 @@ android {
 
         buildConfigField("String", "USUARIOS_URL", "\"${variableEntorno("APP_USUARIOS_URL", "http://10.0.2.2:8081/")}\"")
         buildConfigField("String", "CATALOGO_URL", "\"${variableEntorno("APP_CATALOGO_URL", "http://10.0.2.2:8082/")}\"")
+        buildConfigField("String", "SUSCRIPCIONES_URL", "\"${variableEntorno("APP_SUSCRIPCIONES_URL", "http://10.0.2.2:8083/")}\"")
     }
 
     buildTypes {

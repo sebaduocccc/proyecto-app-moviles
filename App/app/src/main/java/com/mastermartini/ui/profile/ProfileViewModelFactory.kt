@@ -11,6 +11,6 @@ val ProfileViewModelFactory: ViewModelProvider.Factory = viewModelFactory {
             ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY
         ] as MasterMartiniApp
 
-        ProfileViewModel(app.container.usuarioRepository)
+        ProfileViewModel(app.container.usuarioRepository, app.container.suscripcionRepository)
     }
 }

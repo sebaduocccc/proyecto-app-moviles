@@ -1,11 +1,11 @@
 package com.mastermartini.ui.recetadetalle
 
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.mastermartini.MasterMartiniApp
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
-import androidx.lifecycle.createSavedStateHandle
 
 val RecetaDetalleViewModelFactory: ViewModelProvider.Factory = viewModelFactory {
 
@@ -15,6 +15,8 @@ val RecetaDetalleViewModelFactory: ViewModelProvider.Factory = viewModelFactory 
         RecetaDetalleViewModel(
             savedStateHandle = createSavedStateHandle(),
             repository = app.container.recetaRepository,
+            usuarioRepository = app.container.usuarioRepository,
+            suscripcionRepository = app.container.suscripcionRepository,
         )
     }
 }

@@ -30,6 +30,7 @@ import com.mastermartini.ui.profile.ProfileViewModel
 import com.mastermartini.ui.profile.ProfileViewModelFactory
 import com.mastermartini.ui.recetadetalle.RecetaDetalleRoute
 import com.mastermartini.ui.register.RegisterRoute
+import com.mastermartini.ui.suscripcion.SuscripcionRoute
 
 @Composable
 fun AppRoot() {
@@ -115,6 +116,9 @@ fun AppRoot() {
                     },
                     onAdminClick = {
                         nav.navigate(AdminHubDestination.ROUTE)
+                    },
+                    onSuscripcionClick = {
+                        nav.navigate(SuscripcionDestination.ROUTE)
                     }
                 )
             }
@@ -235,7 +239,14 @@ fun AppRoot() {
                 ),
             ) {
                 RecetaDetalleRoute(
-                    onClose = { nav.popBackStack() }
+                    onClose = { nav.popBackStack() },
+                    onHazteProClick = { nav.navigate(SuscripcionDestination.ROUTE) }
+                )
+            }
+
+            composable(SuscripcionDestination.ROUTE) {
+                SuscripcionRoute(
+                    onBack = { nav.popBackStack() }
                 )
             }
         }

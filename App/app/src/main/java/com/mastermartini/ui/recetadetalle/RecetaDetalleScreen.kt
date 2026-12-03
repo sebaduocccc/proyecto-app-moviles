@@ -17,10 +17,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -35,13 +39,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.mastermartini.components.ProBadge
 import com.mastermartini.data.model.Paso
 import com.mastermartini.data.model.Receta
 import com.mastermartini.ui.theme.Background
+import com.mastermartini.ui.theme.Gold
 import com.mastermartini.ui.theme.MasterMartiniTheme
 import com.mastermartini.ui.theme.RecetaTextSoft
 
@@ -49,6 +56,7 @@ import com.mastermartini.ui.theme.RecetaTextSoft
 fun RecetaDetalleScreen(
     uiState: RecetaDetalleUiState,
     onClose: () -> Unit,
+    onHazteProClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val receta = uiState.receta
@@ -56,7 +64,96 @@ fun RecetaDetalleScreen(
     when {
         uiState.isLoading -> Text("Cargando...", modifier)
         receta == null -> Text(uiState.errorMessage ?: "Receta no encontrada", modifier)
+        uiState.bloqueada -> RecetaBloqueada(receta, onClose, onHazteProClick, modifier)
         else -> RecetaDetalleContent(receta, onClose, modifier)
+    }
+}
+
+@Composable
+private fun RecetaBloqueada(
+    receta: Receta,
+    onClose: () -> Unit,
+    onHazteProClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Background)
+            .verticalScroll(rememberScrollState()),
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            AsyncImage(
+                model = receta.imageUri,
+                contentDescription = receta.title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(300.dp)
+                    .clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp))
+            )
+            BotonCerrar(onClose, Modifier.align(Alignment.TopStart))
+        }
+
+        Card(
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp),
+            ) {
+                ProBadge()
+                Text(
+                    text = receta.title,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Icon(
+                    imageVector = Icons.Default.Lock,
+                    contentDescription = null,
+                    tint = Gold,
+                    modifier = Modifier.size(48.dp),
+                )
+                Text(
+                    text = "Esta es una receta exclusiva para suscriptores PRO. Suscríbete para ver sus ingredientes, pasos y video.",
+                    textAlign = TextAlign.Center,
+                    color = RecetaTextSoft,
+                )
+                Button(
+                    onClick = onHazteProClick,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Hazte PRO")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BotonCerrar(onClose: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(
+        onClick = onClose,
+        shape = RoundedCornerShape(8.dp),
+        colors = IconButtonDefaults.filledIconButtonColors(
+            containerColor = Color(0xFFEDEDED).copy(alpha = 0.9f),
+            contentColor = MaterialTheme.colorScheme.onBackground
+        ),
+        modifier = modifier.padding(16.dp),
+    ) {
+        Icon(
+            Icons.Default.Close,
+            contentDescription = "Cerrar",
+            modifier = Modifier.size(32.dp),
+        )
     }
 }
 
@@ -148,6 +245,9 @@ private fun Header(receta: Receta, onClose: () -> Unit) {
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.weight(1f),
                     )
+                    if (receta.esPro) {
+                        ProBadge(modifier = Modifier.padding(end = 8.dp))
+                    }
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -177,23 +277,7 @@ private fun Header(receta: Receta, onClose: () -> Unit) {
                 }
             }
         }
-        IconButton(
-            onClick = onClose,
-            shape = RoundedCornerShape(8.dp),
-            colors = IconButtonDefaults.filledIconButtonColors(
-                containerColor = Color(0xFFEDEDED).copy(alpha = 0.9f),
-                contentColor = MaterialTheme.colorScheme.onBackground
-            ),
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(16.dp),
-            ) {
-            Icon(
-                Icons.Default.Close,
-                contentDescription = "Cerrar",
-                modifier = Modifier.size(32.dp),
-                )
-        }
+        BotonCerrar(onClose, Modifier.align(Alignment.TopStart))
     }
 }
 
@@ -274,6 +358,20 @@ fun RecetaDetallePreview() {
                         Paso("comeee"),
                     ),
                 ),
+            ),
+            onClose = {},
+        )
+    }
+}
+@Preview(showBackground = true)
+@Composable
+fun RecetaBloqueadaPreview() {
+    MasterMartiniTheme {
+        RecetaDetalleScreen(
+            uiState = RecetaDetalleUiState(
+                isLoading = false,
+                bloqueada = true,
+                receta = Receta(2, "Pastel Crema", "Master Martini", null, 60, emptyList(), emptyList(), esPro = true),
             ),
             onClose = {},
         )

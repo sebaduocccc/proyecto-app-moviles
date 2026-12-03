@@ -37,6 +37,11 @@ object ProductoDetalleDestination {
     fun createRoute(id: Int) = "producto/$id"
 }
 
+object SuscripcionDestination {
+
+    const val ROUTE = "suscripcion"
+}
+
 object AdminUsuariosDestination {
 
     const val ROUTE = "admin_usuarios"

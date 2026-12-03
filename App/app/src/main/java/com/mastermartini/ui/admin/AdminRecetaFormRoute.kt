@@ -27,6 +27,7 @@ fun AdminRecetaFormRoute(
         onTiempoChange = viewModel::onTiempoChange,
         onImagenChange = viewModel::onImagenChange,
         onVideoIdChange = viewModel::onVideoIdChange,
+        onEsProChange = viewModel::onEsProChange,
         onIngredienteChange = viewModel::onIngredienteChange,
         onAgregarIngrediente = viewModel::onAgregarIngrediente,
         onEliminarIngrediente = viewModel::onEliminarIngrediente,

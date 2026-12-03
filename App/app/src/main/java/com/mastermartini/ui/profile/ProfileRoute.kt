@@ -11,7 +11,8 @@ fun ProfileRoute(
     navController: NavController,
     viewModel: ProfileViewModel,
     onLogout: () -> Unit,
-    onAdminClick: () -> Unit
+    onAdminClick: () -> Unit,
+    onSuscripcionClick: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -27,7 +28,9 @@ fun ProfileRoute(
         imageUri = state.imageUri,
         esAdmin = state.esAdmin,
         esInvitado = state.esInvitado,
+        esPro = state.esPro,
         onAdminClick = onAdminClick,
+        onSuscripcionClick = onSuscripcionClick,
         onLogoutClick = {
             viewModel.cerrarSesion()
             onLogout()

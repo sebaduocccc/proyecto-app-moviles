@@ -15,6 +15,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.OutlinedButton
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.mastermartini.components.ProBadge
 import com.mastermartini.components.ProfileImage
 
 import com.mastermartini.ui.navigation.AppScreens
@@ -55,7 +57,9 @@ fun ProfileScreen(
     imageUri: Uri? = null,
     esAdmin: Boolean = false,
     esInvitado: Boolean = false,
+    esPro: Boolean = false,
     onAdminClick: () -> Unit = {},
+    onSuscripcionClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {}
 ) {
     Scaffold(
@@ -68,7 +72,9 @@ fun ProfileScreen(
             imageUri = imageUri,
             esAdmin = esAdmin,
             esInvitado = esInvitado,
+            esPro = esPro,
             onAdminClick = onAdminClick,
+            onSuscripcionClick = onSuscripcionClick,
             navController = navController,
             onLogoutClick = onLogoutClick,
             modifier = Modifier.padding(innerPadding)
@@ -86,7 +92,9 @@ fun ProfileContent(
     imageUri: Uri? = null,
     esAdmin: Boolean = false,
     esInvitado: Boolean = false,
+    esPro: Boolean = false,
     onAdminClick: () -> Unit = {},
+    onSuscripcionClick: () -> Unit = {},
     onLogoutClick: () -> Unit
 ) {
     Column(
@@ -160,6 +168,10 @@ fun ProfileContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
+                    if (esPro) {
+                        ProBadge()
+                    }
+
                     Button(
                         onClick = {
                             navController.navigate(AppScreens.editProfileScreen.route)
@@ -167,6 +179,15 @@ fun ProfileContent(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Editar perfil")
+                    }
+
+                    FilledTonalButton(
+                        onClick = onSuscripcionClick,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.Star, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(if (esPro) "Mi suscripción PRO" else "Hazte PRO")
                     }
 
                     if (esAdmin) {

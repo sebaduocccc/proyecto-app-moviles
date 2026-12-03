@@ -59,6 +59,7 @@ class AdminRecetaFormViewModel(
                     tiempoMin = receta.tiempoMin.toString(),
                     imageUri = receta.imageUri,
                     videoId = receta.videoId.orEmpty(),
+                    esPro = receta.esPro,
                     ingredientes = receta.ingredientes.ifEmpty { listOf("") },
                     pasos = receta.pasos.ifEmpty { listOf(Paso("")) },
                 )
@@ -80,6 +81,10 @@ class AdminRecetaFormViewModel(
 
     fun onVideoIdChange(valor: String) {
         _uiState.update { it.copy(videoId = valor, videoError = null, errorMessage = null) }
+    }
+
+    fun onEsProChange(valor: Boolean) {
+        _uiState.update { it.copy(esPro = valor) }
     }
 
     fun onIngredienteChange(index: Int, valor: String) {
@@ -170,6 +175,7 @@ class AdminRecetaFormViewModel(
                             ingredientes = ingredientes,
                             pasos = pasos,
                             videoId = video,
+                            esPro = state.esPro,
                         )
                     )
                 } else {
@@ -181,6 +187,7 @@ class AdminRecetaFormViewModel(
                             ingredientes = ingredientes,
                             pasos = pasos,
                             videoId = video,
+                            esPro = state.esPro,
                         )
                     )
                 }

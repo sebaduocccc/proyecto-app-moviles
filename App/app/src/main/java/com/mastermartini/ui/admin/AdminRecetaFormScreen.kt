@@ -30,6 +30,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -55,6 +56,7 @@ fun AdminRecetaFormScreen(
     onTiempoChange: (String) -> Unit,
     onImagenChange: (String) -> Unit,
     onVideoIdChange: (String) -> Unit,
+    onEsProChange: (Boolean) -> Unit,
     onIngredienteChange: (Int, String) -> Unit,
     onAgregarIngrediente: () -> Unit,
     onEliminarIngrediente: (Int) -> Unit,
@@ -137,6 +139,23 @@ fun AdminRecetaFormScreen(
                 placeholder = "dQw4w9WgXcQ",
                 error = uiState.videoError
             )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Receta PRO", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        text = "Solo la verán los usuarios con suscripción PRO",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(checked = uiState.esPro, onCheckedChange = onEsProChange)
+            }
 
             SectionTitle("Ingredientes")
 
@@ -286,6 +305,7 @@ fun AdminRecetaFormPreview() {
             onTiempoChange = {},
             onImagenChange = {},
             onVideoIdChange = {},
+            onEsProChange = {},
             onIngredienteChange = { _, _ -> },
             onAgregarIngrediente = {},
             onEliminarIngrediente = {},

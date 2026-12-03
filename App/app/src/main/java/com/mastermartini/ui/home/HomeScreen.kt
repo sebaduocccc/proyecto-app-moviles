@@ -2,6 +2,7 @@ package com.mastermartini.ui.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.mastermartini.R
 import com.mastermartini.components.ErrorConReintento
+import com.mastermartini.components.ProBadge
 import com.mastermartini.data.model.Receta
 import com.mastermartini.ui.theme.MasterMartiniTheme
 
@@ -186,16 +188,25 @@ fun RecetaCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
     ) {
         Column {
-            AsyncImage(
-                model = receta.imageUri,
-                contentDescription = receta.title,
-                contentScale = ContentScale.Crop,
+            Box {
+                AsyncImage(
+                    model = receta.imageUri,
+                    contentDescription = receta.title,
+                    contentScale = ContentScale.Crop,
 
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(190.dp)
-                    .clip(RoundedCornerShape(20.dp))
-            )
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(190.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                )
+                if (receta.esPro) {
+                    ProBadge(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(12.dp)
+                    )
+                }
+            }
 
             Row(
                 modifier = Modifier

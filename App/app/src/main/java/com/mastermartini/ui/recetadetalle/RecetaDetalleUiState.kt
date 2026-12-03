@@ -8,6 +8,8 @@ data class RecetaDetalleUiState(
 
     val receta: Receta? = null,
 
+    val bloqueada: Boolean = false,
+
     val errorMessage: String? = null,
 
 )

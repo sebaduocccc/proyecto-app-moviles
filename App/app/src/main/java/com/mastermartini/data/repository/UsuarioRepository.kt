@@ -17,6 +17,7 @@ interface UsuarioRepository {
 
     suspend fun guardarUsuarioActual(usuarioId: Int)
     suspend fun obtenerUsuarioActual(): Usuario?
+    suspend fun usuarioActualId(): Int?
     suspend fun cerrarSesion()
     suspend fun obtenerPorId(id: Int): Usuario?
     suspend fun emailEnUso(email: String, excluirId: Int? = null): Boolean

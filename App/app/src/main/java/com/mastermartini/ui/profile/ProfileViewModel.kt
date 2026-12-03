@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mastermartini.data.model.Roles
 import com.mastermartini.data.remote.mensajeUsuario
+import com.mastermartini.data.repository.SuscripcionRepository
 import com.mastermartini.data.repository.UsuarioRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,13 +20,15 @@ data class ProfileUiState(
     val imageUri: Uri? = null,
     val esAdmin: Boolean = false,
     val esInvitado: Boolean = false,
+    val esPro: Boolean = false,
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
     val errorMessage: String? = null
 )
 
 class ProfileViewModel(
-    private val repository: UsuarioRepository
+    private val repository: UsuarioRepository,
+    private val suscripcionRepository: SuscripcionRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -72,6 +75,12 @@ class ProfileViewModel(
                     return@launch
                 }
 
+                val esPro = try {
+                    suscripcionRepository.esPro(usuario.id)
+                } catch (e: Exception) {
+                    false
+                }
+
                 _uiState.update {
                     it.copy(
                         name = usuario.nombre,
@@ -80,6 +89,7 @@ class ProfileViewModel(
                         imageUri = usuario.imageUri?.toUri(),
                         esAdmin = usuario.role == Roles.ADMIN,
                         esInvitado = false,
+                        esPro = esPro,
                         isLoading = false
                     )
                 }

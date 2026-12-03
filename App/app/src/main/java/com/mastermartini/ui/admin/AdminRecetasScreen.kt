@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.mastermartini.components.ProBadge
 import com.mastermartini.data.model.Paso
 import com.mastermartini.data.model.Receta
 import com.mastermartini.ui.theme.MasterMartiniTheme
@@ -195,13 +196,19 @@ fun RecetaAdminCard(
                     .clip(RoundedCornerShape(12.dp))
             )
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier.weight(1f)
+            ) {
                 Text(
                     text = receta.title,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                if (receta.esPro) {
+                    ProBadge()
+                }
                 Text(
                     text = "${receta.tiempoMin} min · ${receta.pasos.size} pasos",
                     style = MaterialTheme.typography.bodySmall,

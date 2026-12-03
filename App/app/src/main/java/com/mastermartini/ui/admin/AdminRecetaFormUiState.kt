@@ -10,6 +10,7 @@ data class AdminRecetaFormUiState(
     val tiempoMin: String = "",
     val imageUri: String? = null,
     val videoId: String = "",
+    val esPro: Boolean = false,
     val ingredientes: List<String> = listOf(""),
     val pasos: List<Paso> = listOf(Paso("")),
 

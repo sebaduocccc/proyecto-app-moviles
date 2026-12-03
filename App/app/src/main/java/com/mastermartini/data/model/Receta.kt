@@ -11,4 +11,6 @@ data class Receta(
     val pasos: List<Paso>, /*Pasos de la receta*/
 
     val videoId: String? = null,
+
+    val esPro: Boolean = false,
 )

@@ -58,10 +58,12 @@ class RemoteUsuarioRepository(
     }
 
     override suspend fun obtenerUsuarioActual(): Usuario? {
-        val usuarioId = preferences.getInt("usuario_id", -1)
-        if (usuarioId == -1) return null
+        val usuarioId = usuarioActualId() ?: return null
         return obtenerPorId(usuarioId)
     }
+
+    override suspend fun usuarioActualId(): Int? =
+        preferences.getInt("usuario_id", -1).takeIf { it != -1 }
 
     override suspend fun cerrarSesion() {
         preferences.edit {
