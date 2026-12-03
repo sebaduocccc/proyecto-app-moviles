@@ -1,7 +1,0 @@
-
-
-S3:
-http://master-martini-bucket.s3.us-east-1.amazonaws.com/
-
-
-ssh -i master-martini.pem ubuntu@35.169.132.202

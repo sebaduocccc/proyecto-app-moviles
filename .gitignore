@@ -1,2 +1,5 @@
 # Configuracion local de cada integrante (la plantilla es .env.example)
 .env
+
+/docs
+/docs/**
