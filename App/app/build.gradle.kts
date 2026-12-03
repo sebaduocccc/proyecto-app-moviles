@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kover)
 }
 
 val entorno: Map<String, String> = rootProject.file("../.env")
@@ -79,10 +80,48 @@ dependencies {
     implementation(libs.okhttp.logging)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     testImplementation(libs.junit)
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+// Cobertura de las pruebas unitarias: ./gradlew :app:koverHtmlReportDebug
+// Se mide la logica (ViewModels, repositorios, validaciones y conversion de datos).
+// Se excluye la interfaz (pantallas Compose), la navegacion, el tema y la configuracion.
+kover {
+    reports {
+        filters {
+            excludes {
+                annotatedBy(
+                    "androidx.compose.runtime.Composable",
+                    "androidx.compose.ui.tooling.preview.Preview",
+                )
+                classes(
+                    "*.BuildConfig",
+                    "*.MainActivity",
+                    "*.MasterMartiniApp",
+                    "*.di.*",
+                    "*.ui.theme.*",
+                    "*.ui.navigation.*",
+                    "*.components.*",
+                    "*ScreenKt*",
+                    "*RouteKt*",
+                    "*ViewModelFactoryKt*",
+                    "*ComposableSingletons*",
+                    "*.ui.recetadetalle.VideoPlayerKt*",
+                    "*.data.remote.RetrofitClient*",
+                )
+            }
+        }
+        verify {
+            rule {
+                minBound(80)
+            }
+        }
+    }
 }

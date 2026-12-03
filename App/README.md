@@ -107,6 +107,18 @@ También se puede crear una cuenta nueva desde la pantalla de registro.
 
 > Si los usuarios de prueba no aparecen o tienen datos antiguos, borra los datos de la app (*Ajustes → Apps → Master Martini → Almacenamiento → Borrar datos*) y vuelve a abrirla.
 
+## Pruebas unitarias
+
+Las pruebas están en `app/src/test` y usan **JUnit**, **MockK** (para simular los repositorios y la API) y **kotlinx-coroutines-test**. Cubren los ViewModels de todas las pantallas, los repositorios, las validaciones y la conversión de datos.
+
+```bash
+./gradlew :app:testDebugUnitTest          # corre las pruebas
+./gradlew :app:koverHtmlReportDebug       # reporte de cobertura en app/build/reports/kover/htmlDebug/index.html
+./gradlew :app:koverVerifyDebug           # falla si la cobertura baja del 80 %
+```
+
+La cobertura se mide con **Kover** sobre la lógica de la app; se excluyen las pantallas Compose, la navegación, el tema y la configuración.
+
 ## Planificación y colaboración
 
 - **Tablero Kanban:** https://github.com/users/sebaduocccc/projects/4
