@@ -95,6 +95,7 @@ docker compose up -d --build        # MySQL, 3 microservicios y S3Mock
 - Llave: [`App/keystore/mastermartini.jks`](App/keystore/mastermartini.jks)
 - APK: [`App/app/release/app-release.apk`](App/app/release/app-release.apk)
 
+![APK firmado](screens/signedapk.png)
 
 ## Planificación
 
