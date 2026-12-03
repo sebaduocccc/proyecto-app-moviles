@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -51,6 +52,7 @@ import com.mastermartini.ui.theme.Background
 import com.mastermartini.ui.theme.Gold
 import com.mastermartini.ui.theme.MasterMartiniTheme
 import com.mastermartini.ui.theme.RecetaTextSoft
+import com.mastermartini.ui.theme.SoftBlack
 
 @Composable
 fun RecetaDetalleScreen(
@@ -130,6 +132,10 @@ private fun RecetaBloqueada(
                 Button(
                     onClick = onHazteProClick,
                     modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Gold,
+                        contentColor = SoftBlack,
+                    ),
                 ) {
                     Text("Hazte PRO")
                 }

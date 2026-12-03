@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AdminPanelSettings
@@ -29,7 +29,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mastermartini.R
+import com.mastermartini.ui.theme.Gold
 import com.mastermartini.ui.theme.MasterMartiniTheme
+import com.mastermartini.ui.theme.SoftBlack
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -181,9 +183,13 @@ fun ProfileContent(
                         Text("Editar perfil")
                     }
 
-                    FilledTonalButton(
+                    Button(
                         onClick = onSuscripcionClick,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Gold,
+                            contentColor = SoftBlack
+                        )
                     ) {
                         Icon(Icons.Default.Star, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
@@ -191,9 +197,13 @@ fun ProfileContent(
                     }
 
                     if (esAdmin) {
-                        FilledTonalButton(
+                        Button(
                             onClick = onAdminClick,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = SoftBlack,
+                                contentColor = Gold
+                            )
                         ) {
                             Icon(Icons.Default.AdminPanelSettings, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
