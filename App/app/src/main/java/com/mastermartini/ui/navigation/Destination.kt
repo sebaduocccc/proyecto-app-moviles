@@ -3,6 +3,7 @@ package com.mastermartini.ui.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -13,6 +14,7 @@ sealed class Destination(
 ) {
     object Home : Destination("home", "Inicio", Icons.Default.Home)
     object Catalogo : Destination("catalogo", "Catálogo", Icons.Default.ShoppingCart)
+    object Mundo : Destination("mundo", "Mundo", Icons.Default.Public)
     object Profile : Destination("profile_screen", "Perfil", Icons.Default.Person)
 
 
@@ -35,6 +37,15 @@ object ProductoDetalleDestination {
     const val ROUTE = "producto/{$ARG_PRODUCTO_ID}"
 
     fun createRoute(id: Int) = "producto/$id"
+}
+
+object MundoDetalleDestination {
+
+    const val ARG_ID = "mealId"
+
+    const val ROUTE = "mundo/{$ARG_ID}"
+
+    fun createRoute(id: String) = "mundo/$id"
 }
 
 object SuscripcionDestination {
@@ -93,5 +104,5 @@ object AdminProductoFormDestination {
 }
 
 val bottomBarItems = listOf(
-    Destination.Home, Destination.Catalogo, Destination.Profile
+    Destination.Home, Destination.Catalogo, Destination.Mundo, Destination.Profile
 )

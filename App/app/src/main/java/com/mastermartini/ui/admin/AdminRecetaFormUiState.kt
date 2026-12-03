@@ -9,7 +9,8 @@ data class AdminRecetaFormUiState(
     val titulo: String = "",
     val tiempoMin: String = "",
     val imageUri: String? = null,
-    val videoId: String = "",
+    val videoUri: String? = null,
+    val videoTamano: Long? = null,
     val esPro: Boolean = false,
     val ingredientes: List<String> = listOf(""),
     val pasos: List<Paso> = listOf(Paso("")),
@@ -26,6 +27,8 @@ data class AdminRecetaFormUiState(
     val isLoading: Boolean = false,
 
     val isSaving: Boolean = false,
+
+    val progresoVideo: Float? = null,
 
     val guardado: Boolean = false,
 

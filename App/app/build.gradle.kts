@@ -31,6 +31,7 @@ android {
 
         buildConfigField("String", "USUARIOS_URL", "\"${variableEntorno("APP_USUARIOS_URL", "http://10.0.2.2:8081/")}\"")
         buildConfigField("String", "CATALOGO_URL", "\"${variableEntorno("APP_CATALOGO_URL", "http://10.0.2.2:8082/")}\"")
+        buildConfigField("String", "ARCHIVOS_URL", "\"${variableEntorno("APP_ARCHIVOS_URL", "http://10.0.2.2:9090/mastermartini/")}\"")
         buildConfigField("String", "SUSCRIPCIONES_URL", "\"${variableEntorno("APP_SUSCRIPCIONES_URL", "http://10.0.2.2:8083/")}\"")
     }
 
@@ -53,7 +54,8 @@ android {
 }
 
 dependencies {
-    implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:13.0.0")
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.ui)
     implementation("androidx.navigation:navigation-compose:2.10.2")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")

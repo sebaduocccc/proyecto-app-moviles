@@ -34,8 +34,8 @@ public class Receta {
     @Column(nullable = false)
     private Integer tiempoMin;
 
-    @Column(length = 50)
-    private String videoId;
+    @Column(length = 500)
+    private String videoUrl;
 
     @Column(nullable = false)
     private boolean esPro;
@@ -66,8 +66,8 @@ public class Receta {
     public Integer getTiempoMin() { return tiempoMin; }
     public void setTiempoMin(Integer tiempoMin) { this.tiempoMin = tiempoMin; }
 
-    public String getVideoId() { return videoId; }
-    public void setVideoId(String videoId) { this.videoId = videoId; }
+    public String getVideoUrl() { return videoUrl; }
+    public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl; }
 
     public boolean isEsPro() { return esPro; }
     public void setEsPro(boolean esPro) { this.esPro = esPro; }

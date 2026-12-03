@@ -12,7 +12,7 @@ public record RecetaResponse(
         Integer tiempoMin,
         List<String> ingredientes,
         List<PasoDto> pasos,
-        String videoId,
+        String videoUrl,
         boolean esPro
 ) {
 
@@ -25,7 +25,7 @@ public record RecetaResponse(
                 receta.getTiempoMin(),
                 List.copyOf(receta.getIngredientes()),
                 receta.getPasos().stream().map(PasoDto::desde).toList(),
-                receta.getVideoId(),
+                receta.getVideoUrl(),
                 receta.isEsPro()
         );
     }

@@ -1,6 +1,5 @@
 package com.mastermartini.data.repository
 
-import com.mastermartini.data.local.ImageStorage
 import com.mastermartini.data.model.Receta
 import com.mastermartini.data.remote.ApiException
 import com.mastermartini.data.remote.api.RecetaApi
@@ -13,7 +12,7 @@ import kotlinx.coroutines.flow.flow
 
 class RemoteRecetaRepository(
     private val api: RecetaApi,
-    private val imageStorage: ImageStorage,
+    private val archivos: ArchivoRepository,
 ) : RecetaRepository {
 
     private val cache = MutableStateFlow<List<Receta>?>(null)
@@ -43,22 +42,13 @@ class RemoteRecetaRepository(
     }
 
     override suspend fun actualizarReceta(receta: Receta) {
-        val anterior = getReceta(receta.id)
         val nueva = prepararImagenes(receta)
         llamarApi { api.actualizar(receta.id, nueva) }
-
-        if (anterior != null) {
-            val siguenEnUso = imagenesDe(nueva).toSet()
-            imagenesDe(anterior)
-                .filter { it !in siguenEnUso }
-                .forEach { imageStorage.borrar(it) }
-        }
         refrescarSinFallar()
     }
 
     override suspend fun eliminarReceta(receta: Receta) {
         llamarApi { api.eliminar(receta.id) }
-        imagenesDe(receta).forEach { imageStorage.borrar(it) }
         refrescarSinFallar()
     }
 
@@ -75,10 +65,7 @@ class RemoteRecetaRepository(
     }
 
     private suspend fun prepararImagenes(receta: Receta): Receta = receta.copy(
-        imageUri = imageStorage.importar(receta.imageUri),
-        pasos = receta.pasos.map { it.copy(imageUri = imageStorage.importar(it.imageUri)) }
+        imageUri = archivos.subirSiEsLocal(receta.imageUri, CARPETA_IMAGENES),
+        pasos = receta.pasos.map { it.copy(imageUri = archivos.subirSiEsLocal(it.imageUri, CARPETA_IMAGENES)) }
     )
-
-    private fun imagenesDe(receta: Receta): List<String> =
-        listOfNotNull(receta.imageUri) + receta.pasos.mapNotNull { it.imageUri }
 }

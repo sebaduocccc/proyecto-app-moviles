@@ -6,7 +6,11 @@ import androidx.lifecycle.viewModelScope
 import com.mastermartini.data.model.Paso
 import com.mastermartini.data.model.Receta
 import com.mastermartini.data.remote.mensajeUsuario
+import com.mastermartini.data.repository.ArchivoRepository
+import com.mastermartini.data.repository.CARPETA_VIDEOS
 import com.mastermartini.data.repository.RecetaRepository
+import com.mastermartini.data.repository.TAMANO_MAXIMO_VIDEO
+import com.mastermartini.data.repository.esArchivoLocal
 import com.mastermartini.ui.navigation.AdminRecetaFormDestination
 import com.mastermartini.validation.FormValidator
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +23,7 @@ class AdminRecetaFormViewModel(
     savedStateHandle: SavedStateHandle,
 
     private val repository: RecetaRepository,
+    private val archivos: ArchivoRepository,
 ) : ViewModel() {
 
     private val recetaId: Int =
@@ -58,7 +63,7 @@ class AdminRecetaFormViewModel(
                     titulo = receta.title,
                     tiempoMin = receta.tiempoMin.toString(),
                     imageUri = receta.imageUri,
-                    videoId = receta.videoId.orEmpty(),
+                    videoUri = receta.videoUrl,
                     esPro = receta.esPro,
                     ingredientes = receta.ingredientes.ifEmpty { listOf("") },
                     pasos = receta.pasos.ifEmpty { listOf(Paso("")) },
@@ -79,8 +84,26 @@ class AdminRecetaFormViewModel(
         _uiState.update { it.copy(imageUri = uri, imagenError = null, errorMessage = null) }
     }
 
-    fun onVideoIdChange(valor: String) {
-        _uiState.update { it.copy(videoId = valor, videoError = null, errorMessage = null) }
+    fun onVideoSeleccionado(uri: String) {
+        viewModelScope.launch {
+            val tamano = try {
+                archivos.tamano(uri)
+            } catch (e: Exception) {
+                null
+            }
+            val error = FormValidator.validarTamanoVideo(tamano, TAMANO_MAXIMO_VIDEO)
+            _uiState.update {
+                if (error != null) {
+                    it.copy(videoError = error)
+                } else {
+                    it.copy(videoUri = uri, videoTamano = tamano, videoError = null, errorMessage = null)
+                }
+            }
+        }
+    }
+
+    fun onQuitarVideo() {
+        _uiState.update { it.copy(videoUri = null, videoTamano = null, videoError = null) }
     }
 
     fun onEsProChange(valor: Boolean) {
@@ -146,7 +169,7 @@ class AdminRecetaFormViewModel(
             tituloError = FormValidator.validarTituloReceta(state.titulo),
             tiempoError = FormValidator.validarTiempoMin(state.tiempoMin),
             imagenError = FormValidator.validarImagen(state.imageUri),
-            videoError = FormValidator.validarVideoId(state.videoId),
+            videoError = FormValidator.validarTamanoVideo(state.videoTamano, TAMANO_MAXIMO_VIDEO),
             ingredientesError = FormValidator.validarIngredientes(ingredientes),
             pasosError = FormValidator.validarPasos(pasos),
         )
@@ -163,7 +186,7 @@ class AdminRecetaFormViewModel(
                 val original = recetaOriginal
                 val titulo = state.titulo.trim()
                 val tiempo = state.tiempoMin.trim().toInt()
-                val video = state.videoId.trim().ifEmpty { null }
+                val video = subirVideo(state.videoUri)
 
                 if (original == null) {
                     repository.crearReceta(
@@ -174,7 +197,7 @@ class AdminRecetaFormViewModel(
                             tiempoMin = tiempo,
                             ingredientes = ingredientes,
                             pasos = pasos,
-                            videoId = video,
+                            videoUrl = video,
                             esPro = state.esPro,
                         )
                     )
@@ -186,16 +209,29 @@ class AdminRecetaFormViewModel(
                             tiempoMin = tiempo,
                             ingredientes = ingredientes,
                             pasos = pasos,
-                            videoId = video,
+                            videoUrl = video,
                             esPro = state.esPro,
                         )
                     )
                 }
-                _uiState.update { it.copy(isSaving = false, guardado = true) }
+                _uiState.update { it.copy(isSaving = false, progresoVideo = null, guardado = true) }
             } catch (e: Exception) {
-                _uiState.update { it.copy(isSaving = false, errorMessage = e.mensajeUsuario("No se pudo guardar la receta")) }
+                _uiState.update {
+                    it.copy(isSaving = false, progresoVideo = null, errorMessage = e.mensajeUsuario("No se pudo guardar la receta"))
+                }
             }
         }
+    }
+
+    private suspend fun subirVideo(uri: String?): String? {
+        if (uri == null || !esArchivoLocal(uri)) return uri
+
+        _uiState.update { it.copy(progresoVideo = 0f) }
+        val url = archivos.subir(uri, CARPETA_VIDEOS) { progreso ->
+            _uiState.update { it.copy(progresoVideo = progreso) }
+        }
+        _uiState.update { it.copy(videoUri = url, videoTamano = null, progresoVideo = null) }
+        return url
     }
 
     private fun AdminRecetaFormUiState.tieneErrores(): Boolean = listOf(

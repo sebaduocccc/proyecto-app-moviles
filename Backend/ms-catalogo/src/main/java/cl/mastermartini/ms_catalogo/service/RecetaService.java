@@ -69,7 +69,7 @@ public class RecetaService {
         receta.setAuthor(request.author().trim());
         receta.setImageUri(request.imageUri());
         receta.setTiempoMin(request.tiempoMin());
-        receta.setVideoId(request.videoId() == null || request.videoId().isBlank() ? null : request.videoId().trim());
+        receta.setVideoUrl(request.videoUrl() == null || request.videoUrl().isBlank() ? null : request.videoUrl().trim());
         if (request.esPro() != null) {
             receta.setEsPro(request.esPro());
         }

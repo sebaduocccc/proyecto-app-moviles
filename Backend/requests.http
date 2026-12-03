@@ -102,7 +102,7 @@ Content-Type: application/json
     { "texto": "Mezclar con los huevos" },
     { "texto": "Hornear 25 minutos" }
   ],
-  "videoId": null,
+  "videoUrl": null,
   "esPro": true
 }
 

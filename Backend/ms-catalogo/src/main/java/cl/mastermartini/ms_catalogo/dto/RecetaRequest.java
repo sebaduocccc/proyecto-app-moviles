@@ -31,7 +31,8 @@ public record RecetaRequest(
         @NotEmpty(message = "Agrega al menos un paso")
         List<@Valid PasoDto> pasos,
 
-        String videoId,
+        @Size(max = 500, message = "La dirección del video no puede superar los 500 caracteres")
+        String videoUrl,
 
         Boolean esPro
 ) {

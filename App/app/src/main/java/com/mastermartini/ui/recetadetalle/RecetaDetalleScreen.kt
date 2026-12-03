@@ -172,7 +172,7 @@ private fun RecetaDetalleContent(
     ) {
         item { Header(receta, onClose) }
 
-        receta.videoId?.let { videoId ->
+        receta.videoUrl?.let { videoUrl ->
             item {
                 Column(
                     modifier = Modifier.padding(horizontal = 20.dp),
@@ -184,8 +184,8 @@ private fun RecetaDetalleContent(
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
-                    YouTubePlayer(
-                        videoId = videoId,
+                    VideoPlayer(
+                        url = videoUrl,
                         modifier = Modifier
                             .fillMaxWidth()
                             .aspectRatio(16f / 9f)

@@ -23,6 +23,7 @@ Equipo N° _4_
 - **Detalle de receta:** ingredientes, tiempo de preparación, pasos y video explicativo.
 - **Catálogo:** productos de Master Martini con buscador.
 - **Detalle de producto:** información del producto y recetas en las que se usa.
+- **Postres del mundo (API externa):** pestaña "Mundo" con postres de otros países obtenidos de [TheMealDB](https://www.themealdb.com/api.php), con buscador y detalle (ingredientes y preparación). Se consume con Retrofit (`GET filter.php?c=Dessert` y `GET lookup.php?i={id}`) y no se mezcla con los microservicios propios.
 - **Perfil:** ver y editar los datos personales, cambiar la foto desde la galería y cerrar sesión.
 - **Panel de administración:** el administrador puede ver, buscar, crear, editar y eliminar usuarios.
 
@@ -32,7 +33,7 @@ Equipo N° _4_
 - **Material 3** para el diseño visual.
 - **Navigation Compose** para moverse entre pantallas.
 - **Room** para guardar los usuarios en el teléfono.
-- **Coil** para mostrar imágenes y **Android YouTube Player** para los videos.
+- **Coil** para mostrar imágenes y **Media3 ExoPlayer** para los videos, que se guardan junto a las imágenes en un bucket de **S3**.
 
 ## Estructura del proyecto
 

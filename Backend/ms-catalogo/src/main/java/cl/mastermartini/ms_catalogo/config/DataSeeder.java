@@ -45,7 +45,6 @@ public class DataSeeder implements CommandLineRunner {
             receta.setAuthor(seed.author());
             receta.setImageUri(seed.imageUri());
             receta.setTiempoMin(seed.tiempoMin());
-            receta.setVideoId(seed.videoId());
             receta.setEsPro(Boolean.TRUE.equals(seed.esPro()));
             receta.getIngredientes().addAll(seed.ingredientes());
             seed.pasos().forEach(paso -> receta.getPasos().add(paso.aModelo()));
@@ -72,7 +71,7 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private record RecetaSeed(Long id, String title, String author, String imageUri, Integer tiempoMin,
-                              List<String> ingredientes, List<PasoDto> pasos, String videoId,
+                              List<String> ingredientes, List<PasoDto> pasos,
                               Boolean esPro) {
     }
 

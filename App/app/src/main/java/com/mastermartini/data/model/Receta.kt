@@ -10,7 +10,7 @@ data class Receta(
     val ingredientes: List<String>,
     val pasos: List<Paso>, /*Pasos de la receta*/
 
-    val videoId: String? = null,
+    val videoUrl: String? = null,
 
     val esPro: Boolean = false,
 )

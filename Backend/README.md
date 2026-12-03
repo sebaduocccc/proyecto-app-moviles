@@ -8,6 +8,8 @@ Tres microservicios en **Spring Boot** que guardan los datos de la app en **MySQ
 | `ms-catalogo` | 8082 | `mm_catalogo` | Recetas y productos |
 | `ms-suscripciones` | 8083 | `mm_suscripciones` | Planes y suscripciones PRO |
 
+Las imágenes y los videos no pasan por los microservicios: la app los sube directamente a un bucket de **S3** y en la base de datos solo se guarda su dirección (ver [Archivos](#archivos-imágenes-y-videos)).
+
 Cada microservicio está organizado por capas: `controller` (recibe las llamadas), `service` (lógica), `repository` (acceso a la base de datos), `model` (tablas), `dto` (datos que entran y salen) y `exception` (errores en formato JSON).
 
 ## Cómo levantarlo
@@ -23,7 +25,7 @@ docker compose up -d --build
 
 Toda la configuración (contraseñas, usuario y nombres de las bases de datos, puertos y las direcciones que usa la app Android) está en el archivo `.env`. La plantilla con explicaciones es `.env.example`. El `.env` no se sube a git, así cada integrante puede tener sus propios valores.
 
-Esto levanta MySQL y los tres microservicios. La primera vez se cargan los datos de prueba: usuarios, recetas y productos, y una suscripción PRO para `vixo01`. La receta "Pastel Crema" es PRO.
+Esto levanta MySQL, el S3 local y los tres microservicios. La primera vez se cargan los datos de prueba: usuarios, recetas y productos, y una suscripción PRO para `vixo01`. La receta "Pastel Crema" es PRO.
 
 | Acción | Comando |
 |---|---|
@@ -32,7 +34,7 @@ Esto levanta MySQL y los tres microservicios. La primera vez se cargan los datos
 | Detener todo | `docker compose down` |
 | Borrar todo, incluidos los datos | `docker compose down -v` |
 
-Desde el emulador de Android se usan las direcciones `http://10.0.2.2:8081`, `http://10.0.2.2:8082` y `http://10.0.2.2:8083`.
+Desde el emulador de Android se usan las direcciones `http://10.0.2.2:8081`, `http://10.0.2.2:8082` y `http://10.0.2.2:8083`, y el bucket en `http://10.0.2.2:9090/mastermartini/`.
 
 En `requests.http` hay una llamada de ejemplo para cada endpoint.
 
@@ -79,6 +81,42 @@ Un usuario es PRO si tiene una suscripción con `"activa": true`, es decir, en e
 | `POST` | `/api/suscripciones` | Suscribe a un usuario a un plan (`409` si ya es PRO) |
 | `PUT` | `/api/suscripciones/{id}/cancelar` | Cancela la suscripción y quita el acceso PRO |
 | `DELETE` | `/api/suscripciones/{id}` | Elimina una suscripción |
+
+## Archivos (imágenes y videos)
+
+La app sube cada archivo con un `PUT` directo al bucket y guarda la dirección resultante en el microservicio (`imageUri` o `videoUrl`). Cada archivo recibe un nombre aleatorio, por ejemplo `videos/3f9a…c1.mp4`. Los videos pueden pesar como máximo **1 GB** (lo controla la app).
+
+El bucket es **público para leer y para subir**: es una simplificación del prototipo, no se usan credenciales. Como nadie tiene permiso para borrar, los archivos reemplazados quedan guardados.
+
+| Entorno | Bucket | `APP_ARCHIVOS_URL` en el `.env` |
+|---|---|---|
+| Desarrollo | S3Mock, un S3 local que levanta Docker Compose (puerto 9090) | `http://10.0.2.2:9090/mastermartini/` |
+| Producción | Bucket de AWS S3 | `https://<bucket>.s3.<region>.amazonaws.com/` |
+
+### Crear el bucket en AWS
+
+1. En la consola de S3, crea un bucket (por ejemplo `mastermartini-archivos` en `sa-east-1`).
+2. En **Permisos → Bloquear acceso público**, desactiva el bloqueo.
+3. En **Permisos → Política del bucket**, pega esta política (cambia el nombre del bucket):
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Sid": "LeerYSubirPublico",
+         "Effect": "Allow",
+         "Principal": "*",
+         "Action": ["s3:GetObject", "s3:PutObject"],
+         "Resource": "arn:aws:s3:::mastermartini-archivos/*"
+       }
+     ]
+   }
+   ```
+
+4. En el `.env`, cambia `APP_ARCHIVOS_URL=https://mastermartini-archivos.s3.sa-east-1.amazonaws.com/`, haz Sync de Gradle y vuelve a compilar la app.
+
+> **Advertencia:** con esta política cualquier persona puede subir archivos al bucket y el costo lo paga la cuenta. Sirve para el prototipo; en producción real la subida debería hacerse con enlaces firmados que entregue el backend.
 
 ## Respuestas de error
 

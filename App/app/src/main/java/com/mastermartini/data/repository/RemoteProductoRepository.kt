@@ -1,6 +1,5 @@
 package com.mastermartini.data.repository
 
-import com.mastermartini.data.local.ImageStorage
 import com.mastermartini.data.model.Producto
 import com.mastermartini.data.remote.ApiException
 import com.mastermartini.data.remote.api.ProductoApi
@@ -13,7 +12,7 @@ import kotlinx.coroutines.flow.flow
 
 class RemoteProductoRepository(
     private val api: ProductoApi,
-    private val imageStorage: ImageStorage,
+    private val archivos: ArchivoRepository,
 ) : ProductoRepository {
 
     private val cache = MutableStateFlow<List<Producto>?>(null)
@@ -31,26 +30,20 @@ class RemoteProductoRepository(
         }
 
     override suspend fun crearProducto(producto: Producto): Producto {
-        val nuevo = producto.copy(imageUri = imageStorage.importar(producto.imageUri))
+        val nuevo = producto.copy(imageUri = archivos.subirSiEsLocal(producto.imageUri, CARPETA_IMAGENES))
         val creado = llamarApi { api.crear(nuevo) }
         refrescarSinFallar()
         return creado
     }
 
     override suspend fun actualizarProducto(producto: Producto) {
-        val anterior = getProducto(producto.id)
-        val nuevo = producto.copy(imageUri = imageStorage.importar(producto.imageUri))
+        val nuevo = producto.copy(imageUri = archivos.subirSiEsLocal(producto.imageUri, CARPETA_IMAGENES))
         llamarApi { api.actualizar(producto.id, nuevo) }
-
-        if (anterior != null && anterior.imageUri != nuevo.imageUri) {
-            imageStorage.borrar(anterior.imageUri)
-        }
         refrescarSinFallar()
     }
 
     override suspend fun eliminarProducto(producto: Producto) {
         llamarApi { api.eliminar(producto.id) }
-        imageStorage.borrar(producto.imageUri)
         refrescarSinFallar()
     }
 

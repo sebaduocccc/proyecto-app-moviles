@@ -15,6 +15,7 @@ val AdminRecetaFormViewModelFactory: ViewModelProvider.Factory = viewModelFactor
         AdminRecetaFormViewModel(
             savedStateHandle = createSavedStateHandle(),
             repository = app.container.recetaRepository,
+            archivos = app.container.archivoRepository,
         )
     }
 }

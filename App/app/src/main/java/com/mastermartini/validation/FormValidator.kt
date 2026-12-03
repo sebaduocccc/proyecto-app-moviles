@@ -57,8 +57,6 @@ object FormValidator {
         else -> null
     }
 
-    private val videoIdRegex = Regex("^[A-Za-z0-9_-]{11}$")
-
     fun validarTituloReceta(valor: String): String? {
         val texto = valor.trim()
         return when {
@@ -82,11 +80,8 @@ object FormValidator {
     fun validarImagen(uri: String?): String? =
         if (uri.isNullOrBlank()) "Selecciona una imagen" else null
 
-    fun validarVideoId(valor: String): String? {
-        val texto = valor.trim()
-        return if (texto.isEmpty() || videoIdRegex.matches(texto)) null
-        else "ID de YouTube no válido"
-    }
+    fun validarTamanoVideo(bytes: Long?, maximo: Long): String? =
+        if (bytes != null && bytes > maximo) "El video no puede pesar más de 1 GB" else null
 
     fun validarIngredientes(lista: List<String>): String? =
         if (lista.isEmpty()) "Agrega al menos un ingrediente" else null

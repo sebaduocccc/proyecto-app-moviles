@@ -20,13 +20,13 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Title
-import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -44,6 +44,7 @@ import com.mastermartini.components.FormErrorBanner
 import com.mastermartini.components.FormTextField
 import com.mastermartini.components.ImagePickerField
 import com.mastermartini.components.LoadingButton
+import com.mastermartini.components.VideoPickerField
 import com.mastermartini.data.model.Paso
 import com.mastermartini.ui.theme.MasterMartiniTheme
 
@@ -55,7 +56,8 @@ fun AdminRecetaFormScreen(
     onTituloChange: (String) -> Unit,
     onTiempoChange: (String) -> Unit,
     onImagenChange: (String) -> Unit,
-    onVideoIdChange: (String) -> Unit,
+    onVideoSeleccionado: (String) -> Unit,
+    onQuitarVideo: () -> Unit,
     onEsProChange: (Boolean) -> Unit,
     onIngredienteChange: (Int, String) -> Unit,
     onAgregarIngrediente: () -> Unit,
@@ -131,13 +133,13 @@ fun AdminRecetaFormScreen(
                 keyboardType = KeyboardType.Number
             )
 
-            FormTextField(
-                value = uiState.videoId,
-                onValueChange = onVideoIdChange,
-                label = "ID de video de YouTube (opcional)",
-                leadingIcon = Icons.Default.VideoLibrary,
-                placeholder = "dQw4w9WgXcQ",
-                error = uiState.videoError
+            VideoPickerField(
+                videoUri = uiState.videoUri,
+                tamanoBytes = uiState.videoTamano,
+                onVideoSelected = onVideoSeleccionado,
+                onClear = onQuitarVideo,
+                error = uiState.videoError,
+                modifier = Modifier.padding(vertical = 8.dp)
             )
 
             Row(
@@ -200,6 +202,22 @@ fun AdminRecetaFormScreen(
                 Icon(Icons.Default.Add, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Agregar paso")
+            }
+
+            uiState.progresoVideo?.let { progreso ->
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.padding(top = 16.dp)
+                ) {
+                    Text(
+                        text = "Subiendo video… ${(progreso * 100).toInt()}%",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    LinearProgressIndicator(
+                        progress = { progreso },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
 
             LoadingButton(
@@ -304,7 +322,8 @@ fun AdminRecetaFormPreview() {
             onTituloChange = {},
             onTiempoChange = {},
             onImagenChange = {},
-            onVideoIdChange = {},
+            onVideoSeleccionado = {},
+            onQuitarVideo = {},
             onEsProChange = {},
             onIngredienteChange = { _, _ -> },
             onAgregarIngrediente = {},

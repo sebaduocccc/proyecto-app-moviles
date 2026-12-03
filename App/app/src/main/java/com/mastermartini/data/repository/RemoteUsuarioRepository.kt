@@ -2,7 +2,6 @@ package com.mastermartini.data.repository
 
 import android.content.Context
 import androidx.core.content.edit
-import com.mastermartini.data.local.ImageStorage
 import com.mastermartini.data.model.Usuario
 import com.mastermartini.data.remote.ApiException
 import com.mastermartini.data.remote.api.UsuarioApi
@@ -19,7 +18,7 @@ import kotlinx.coroutines.flow.flow
 class RemoteUsuarioRepository(
     context: Context,
     private val api: UsuarioApi,
-    private val imageStorage: ImageStorage,
+    private val archivos: ArchivoRepository,
 ) : UsuarioRepository {
 
     private val preferences = context.getSharedPreferences("sesion_usuario", Context.MODE_PRIVATE)
@@ -86,14 +85,14 @@ class RemoteUsuarioRepository(
         !llamarApi { api.disponibilidad(username = username.trim(), excluirId = excluirId) }.usernameDisponible
 
     override suspend fun crearUsuario(usuario: Usuario): Usuario {
-        val nuevo = usuario.copy(imageUri = imageStorage.importar(usuario.imageUri))
+        val nuevo = usuario.copy(imageUri = archivos.subirSiEsLocal(usuario.imageUri, CARPETA_IMAGENES))
         val creado = llamarApi { api.crear(nuevo.aRequest()) }.aModelo()
         refrescarSinFallar()
         return creado
     }
 
     override suspend fun actualizarUsuario(usuario: Usuario) {
-        val nuevo = usuario.copy(imageUri = imageStorage.importar(usuario.imageUri))
+        val nuevo = usuario.copy(imageUri = archivos.subirSiEsLocal(usuario.imageUri, CARPETA_IMAGENES))
         llamarApi { api.actualizar(usuario.id, nuevo.aRequest()) }
         refrescarSinFallar()
     }
@@ -116,7 +115,7 @@ class RemoteUsuarioRepository(
             nombre = nombre.trim(),
             apellido = apellido.trim(),
             username = username.trim().removePrefix("@"),
-            imageUri = imageStorage.importar(imageUri),
+            imageUri = archivos.subirSiEsLocal(imageUri, CARPETA_IMAGENES),
         )
         val guardado = llamarApi { api.actualizar(actual.id, actualizado.aRequest()) }.aModelo()
         refrescarSinFallar()

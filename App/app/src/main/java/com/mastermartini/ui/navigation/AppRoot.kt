@@ -23,6 +23,8 @@ import com.mastermartini.ui.admin.AdminUsuariosRoute
 import com.mastermartini.ui.catalogo.CatalogoRoute
 import com.mastermartini.ui.home.HomeRoute
 import com.mastermartini.ui.login.LoginRoute
+import com.mastermartini.ui.mundo.MundoRoute
+import com.mastermartini.ui.mundodetalle.MundoDetalleRoute
 import com.mastermartini.ui.productodetalle.ProductoDetalleRoute
 import com.mastermartini.ui.profile.EditProfileRoute
 import com.mastermartini.ui.profile.ProfileRoute
@@ -68,6 +70,26 @@ fun AppRoot() {
                         nav.navigate(ProductoDetalleDestination.createRoute(id))
                     },
                     modifier = Modifier.statusBarsPadding()
+                )
+            }
+
+            composable(Destination.Mundo.route) {
+                MundoRoute(
+                    onRecetaClick = { id ->
+                        nav.navigate(MundoDetalleDestination.createRoute(id))
+                    },
+                    modifier = Modifier.statusBarsPadding()
+                )
+            }
+
+            composable(
+                route = MundoDetalleDestination.ROUTE,
+                arguments = listOf(
+                    navArgument(MundoDetalleDestination.ARG_ID) { type = NavType.StringType }
+                ),
+            ) {
+                MundoDetalleRoute(
+                    onClose = { nav.popBackStack() }
                 )
             }
 

@@ -11,6 +11,7 @@
 #     ms-usuarios -> http://10.0.2.2:${USUARIOS_PORT}
 #     ms-catalogo -> http://10.0.2.2:${CATALOGO_PORT}
 #     ms-suscripciones -> http://10.0.2.2:${SUSCRIPCIONES_PORT}
+#     archivos (S3)    -> http://10.0.2.2:${S3_PORT}/${S3_BUCKET}/
 
 services:
   db:
@@ -84,5 +85,21 @@ services:
     ports:
       - "${SUSCRIPCIONES_PORT:-8083}:8083"
 
+  # S3 local para imagenes y videos (en produccion se reemplaza por un bucket de AWS S3).
+  # Bucket publico: se lee y se sube sin credenciales.
+  s3:
+    image: docker.io/adobe/s3mock:latest
+    container_name: mastermartini-s3
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /data
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: ${S3_BUCKET:-mastermartini}
+      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: "true"
+    restart: unless-stopped
+    ports:
+      - "${S3_PORT:-9090}:9090"
+    volumes:
+      - mastermartini_s3_data:/data:z
+
 volumes:
   mastermartini_db_data:
+  mastermartini_s3_data:
