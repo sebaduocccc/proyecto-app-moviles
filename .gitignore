@@ -3,3 +3,23 @@
 
 /docs
 /docs/**
+
+# ---------- Llaves y contraseñas (nunca al repositorio) ----------
+# Llave SSH de la EC2
+*.pem
+*.ppk
+# Contraseñas de firma, si algún día se guardan en un archivo aparte
+keystore.properties
+signing.properties
+# Variantes del .env (solo se sube la plantilla)
+.env.*
+!.env.example
+
+# ---------- Android Studio (configuración local de cada integrante) ----------
+/.idea/
+
+# ---------- Release ----------
+# La pauta EP4 pide el APK firmado y el .jks en el repo: App/keystore/mastermartini.jks y
+# App/app/release/app-release.apk se suben. El resto de la carpeta release es generado.
+App/app/release/*
+!App/app/release/app-release.apk
